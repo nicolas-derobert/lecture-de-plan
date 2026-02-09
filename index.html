@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MétriCoach - Apprendre le système métrique</title>
+    <style>
+        /* --- DESIGN SYSTEM (Inspiré Galton Page) --- */
+        :root {
+            /* Palette Principale */
+            --primary: #1a1a1a;       /* Noir/Gris profond */
+            --accent: #cfa346;        /* Or antique */
+            --accent-text: #856404;
+            --accent-light: #f4e8cb;
+            
+            /* Structure */
+            --bg-color: #f8f9fa;      /* Gris très pâle */
+            --panel-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --text-color: #2d3436;
+            
+            /* Feedback */
+            --success: #27ae60;
+            --danger: #c0392b;
+            
+            /* UI */
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            /* Mise à jour pour 10 colonnes (100% / 10) */
+            --col-width: 10%;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        /* --- LAYOUT GRID (Responsive) --- */
+        @media (min-width: 768px) {
+            body {
+                display: grid;
+                grid-template-columns: 280px 1fr;
+                grid-template-rows: auto 1fr;
+                grid-template-areas: 
+                    "sidebar main"
+                    "sidebar main";
+            }
+            
+            header { grid-area: sidebar; align-self: start; height: auto !important; border-bottom: none !important; padding-bottom: 0 !important; }
+            nav { grid-area: sidebar; align-self: start; margin-top: 100px; border-top: none !important; padding-top: 0 !important; }
+            main { grid-area: main; }
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--panel-bg);
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            border-bottom: 1px solid var(--border-color);
+            flex-direction: row;
+        }
+
+        @media (min-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                background: var(--primary); 
+                color: white;
+                height: 100%;
+                width: 100%;
+            }
+        }
+
+        .brand { 
+            font-weight: 800; 
+            font-size: 1.3rem; 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        @media (min-width: 768px) { .brand { color: var(--accent); } }
+
+        /* stats-container supprimé selon demande */
+        
+        /* --- NAVIGATION --- */
+        nav {
+            background: var(--panel-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        @media (min-width: 768px) {
+            nav {
+                flex-direction: column;
+                background: transparent;
+                border: none;
+                justify-content: flex-start;
+                gap: 10px;
+                padding: 1rem;
+                width: 100%;
+            }
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            gap: 6px;
+            cursor: pointer;
+            width: 100%;
+            padding: 10px 0;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        @media (min-width: 768px) {
+            nav button {
+                flex-direction: row;
+                padding: 12px 15px;
+                font-size: 1rem;
+                color: #d1d5db; 
+            }
+            nav button svg { margin-right: 10px; }
+            nav button:hover { background: rgba(255,255,255,0.1); color: var(--accent); }
+        }
+
+        nav button svg { width: 24px; height: 24px; fill: currentColor; }
+        
+        nav button.active { color: var(--primary); font-weight: bold; }
+        @media (min-width: 768px) {
+            nav button.active { 
+                background: var(--accent); 
+                color: var(--primary); 
+                box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            }
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--bg-color);
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            main { padding: 2rem; display: flex; justify-content: center; align-items: start; }
+            .view { width: 100%; max-width: 800px; }
+        }
+
+        .view { display: none; animation: fadeIn 0.4s ease-out; margin: 0 auto; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CARDS --- */
+        .card {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent); 
+        }
+
+        h2 { margin-top: 0; font-size: 1.4rem; color: var(--primary); font-weight: 700; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px; }
+        h3 { font-size: 0.9rem; color: var(--accent-text); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.8rem; font-weight: 700; }
+        h4 { font-size: 1.1rem; color: var(--primary); margin: 15px 0 5px 0; }
+
+        .theory-block {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+        .theory-example {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            margin: 5px 0;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* --- FORM ELEMENTS --- */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            background: #fff;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(207, 163, 70, 0.2); }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-flex; justify-content: center; align-items: center;
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn:active { transform: translateY(1px); }
+        
+        .btn-primary { 
+            background: var(--primary); 
+            color: var(--accent); 
+            border: 1px solid var(--primary);
+        }
+        .btn-primary:hover { background: #000; color: #fff; }
+
+        .btn-outline { 
+            background: transparent; 
+            border: 2px solid var(--primary); 
+            color: var(--primary); 
+        }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        .btn-gold {
+            background-color: var(--accent);
+            color: var(--primary);
+            box-shadow: 0 4px 6px rgba(207, 163, 70, 0.3);
+        }
+        .btn-gold:hover { background-color: #e0b050; }
+
+        /* --- DIGIT GRID (Tableau) --- */
+        .digit-container {
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            min-width: 0; 
+        }
+        .digit-header {
+            display: flex;
+            background: var(--primary);
+            color: white;
+        }
+        .dh-cell {
+            width: var(--col-width);
+            text-align: center;
+            padding: 12px 0;
+            font-size: 0.75rem; 
+            font-weight: 700;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            color: var(--accent);
+            overflow: hidden;
+            text-overflow: clip;
+        }
+        .digit-row {
+            display: flex;
+            height: 60px;
+            align-items: center;
+            position: relative;
+        }
+        .d-cell {
+            width: var(--col-width);
+            text-align: center;
+            font-size: 1.1rem; 
+            font-weight: 600;
+            border-right: 1px solid var(--border-color);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            position: relative;
+        }
+        .d-cell:nth-child(even) { background-color: #fafafa; }
+
+        .comma-marker {
+            position: absolute;
+            bottom: 8px;
+            color: var(--danger);
+            font-weight: 900;
+            font-size: 1.8rem;
+            line-height: 1;
+            transform: translateX(50%);
+            z-index: 5;
+            text-shadow: 0 2px 0 #fff;
+            right: -5px !important;
+        }
+
+        /* --- REF STRIP --- */
+        .ref-strip {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 5px;
+            border-bottom: 2px solid var(--accent);
+            margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+        .ref-unit {
+            padding: 4px 2px;
+            text-align: center;
+            flex: 1;
+        }
+        .ref-unit.active {
+            background: var(--primary);
+            color: var(--accent);
+            border-radius: 4px;
+        }
+
+        /* --- EXERCICE SPECIFIC --- */
+        .exercise-area { text-align: center; padding: 2rem 0; }
+        .big-value { font-size: 2.2rem; font-weight: 800; color: var(--primary); font-feature-settings: "tnum"; word-break: break-all; }
+        
+        .feedback-box { margin-top: 1rem; padding: 1rem; border-radius: 8px; display: none; text-align: left; border-left: 4px solid transparent; }
+        .feedback-box.correct { background: #dcfce7; color: #14532d; border-color: var(--success); }
+        .feedback-box.incorrect { background: #fee2e2; color: #7f1d1d; border-color: var(--danger); }
+
+        /* --- UTILS --- */
+        .flex-row { display: flex; gap: 10px; align-items: center; }
+        .mt-2 { margin-top: 1.5rem; }
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <!-- Remplacement de l'icône 📏 par un SVG vectoriel propre -->
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" style="margin-right: 8px;">
+                <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h2v4h2V8h2v4h2V8h2v4h2V8h2v4h2V8h2v8z"/>
+            </svg>
+            <span>MétriCoach</span>
+        </div>
+        <!-- Bloc Stats Supprimé -->
+    </header>
+
+    <main id="main-container">
+
+        <!-- 2. COURS INTERACTIF (ACCUEIL) -->
+        <section id="view-learn" class="view active">
+            
+            <!-- CONTENU THEORIQUE -->
+            <div class="card">
+                <h2>1. Théorie & Principes</h2>
+                
+                <div class="theory-block">
+                    <h3>Le Système Métrique</h3>
+                    <p>Le système métrique est basé sur le nombre <strong>10</strong>. Chaque unité est 10 fois plus grande que celle qui est à sa droite, et 10 fois plus petite que celle à sa gauche.</p>
+                </div>
+
+                <div class="theory-block">
+                    <h3>Les Unités de Longueur</h3>
+                    <ul style="padding-left: 20px;">
+                        <li><strong>m (Mètre)</strong> : L'unité de base.</li>
+                        <li><strong>kilo (k)</strong> : x 1 000 (ex: km = 1 000 mètres).</li>
+                        <li><strong>milli (m)</strong> : ÷ 1 000 (ex: mm = 0.001 mètre).</li>
+                        <li><strong>micromètre (µ)</strong> : ÷ 1 000 000 (c'est très petit !).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. La Méthode du Tableau</h2>
+                
+                <div class="theory-block">
+                    <h3>Règle d'Or</h3>
+                    <p>Pour écrire un nombre dans le tableau :</p>
+                    <p style="border-left: 4px solid var(--accent); padding-left: 10px; background: #fffcf5;">
+                        Le chiffre des <strong>unités</strong> (celui juste avant la virgule) doit toujours être placé dans la colonne de l'<strong>unité de départ</strong>.
+                    </p>
+                </div>
+
+                <div class="theory-block">
+                    <h3>Exemples</h3>
+                    <div style="margin-bottom: 15px;">
+                        <strong>Exemple 1 :</strong> Convertir 12 mètres en cm.
+                        <div class="theory-example">
+                            1. J'écris '2' (unités) dans la colonne [m].<br>
+                            2. J'ajoute des zéros jusqu'à la colonne [cm].<br>
+                            Résultat : 1 200 cm.
+                        </div>
+                    </div>
+                    <div>
+                        <strong>Exemple 2 :</strong> Convertir 5 mm en mètres.
+                        <div class="theory-example">
+                            1. J'écris '5' dans la colonne [mm].<br>
+                            2. Je déplace la virgule vers la gauche jusqu'à [m].<br>
+                            3. Je bouche les trous avec des zéros.<br>
+                            Résultat : 0.005 m.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTIL INTERACTIF AVEC INSTRUCTIONS -->
+            <div class="card" style="border-color: var(--primary);">
+                <h2>3. Outil : Le Tableau Magique</h2>
+                
+                <!-- INSTRUCTIONS AJOUTÉES -->
+                <div style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                    <h4 style="margin: 0 0 10px 0; color: var(--primary);">Mode d'emploi :</h4>
+                    <ol style="margin: 0; padding-left: 20px; color: #4b5563;">
+                        <li>Indiquer la valeur initiale avec son unité.</li>
+                        <li>Indiquer la nouvelle unité souhaitée.</li>
+                        <li>Obtenez la nouvelle valeur avec l'unité cible.</li>
+                    </ol>
+                </div>
+
+                <!-- Outil mis à jour pour supporter les instructions (Target Unit) -->
+                <div class="flex-row" style="margin-bottom: 1.5rem; background: var(--bg-color); padding: 1rem; border-radius: 8px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 120px;">
+                        <label style="font-size:0.8rem; font-weight: bold; display: block; margin-bottom: 5px;">Étape 1 : Saisir la valeur</label>
+                        <input type="number" id="learn-input" value="1" oninput="visualizer.renderLearn()">
+                    </div>
+                    <div style="flex: 1; min-width: 100px;">
+                        <label style="font-size:0.8rem; font-weight: bold; display: block; margin-bottom: 5px;">Unité de départ</label>
+                        <select id="learn-unit-src" onchange="visualizer.renderLearn()">
+                            <option value="km">km</option>
+                            <option value="hm">hm</option>
+                            <option value="dam">dam</option>
+                            <option value="m" selected>m</option>
+                            <option value="dm">dm</option>
+                            <option value="cm">cm</option>
+                            <option value="mm">mm</option>
+                            <option value="um">µm</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:center; padding-top:15px; width: 30px;">
+                        <!-- SVG Arrow Right -->
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="#cbd5e1"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </div>
+                    <div style="flex: 1; min-width: 100px;">
+                        <label style="font-size:0.8rem; font-weight: bold; display: block; margin-bottom: 5px;">Étape 2 : Choisir l'unité cible</label>
+                        <select id="learn-unit-target" onchange="visualizer.renderLearn()">
+                            <option value="km">km</option>
+                            <option value="hm">hm</option>
+                            <option value="dam">dam</option>
+                            <option value="m">m</option>
+                            <option value="dm">dm</option>
+                            <option value="cm" selected>cm</option>
+                            <option value="mm">mm</option>
+                            <option value="um">µm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- TABLEAU VISUEL -->
+                <div class="digit-container">
+                    <div class="digit-header">
+                        <div class="dh-cell">km</div>
+                        <div class="dh-cell">hm</div>
+                        <div class="dh-cell">dam</div>
+                        <div class="dh-cell">m</div>
+                        <div class="dh-cell">dm</div>
+                        <div class="dh-cell">cm</div>
+                        <div class="dh-cell">mm</div>
+                        <div class="dh-cell" style="opacity:0.3">.</div>
+                        <div class="dh-cell" style="opacity:0.3">.</div>
+                        <div class="dh-cell">µm</div>
+                    </div>
+                    <div class="digit-row" id="learn-grid-row">
+                        <!-- JS fills this -->
+                    </div>
+                </div>
+
+                <!-- RÉSULTAT (Etape 3) -->
+                <div style="text-align:center; margin-top:10px;">
+                    <span style="color:#666;">Étape 3 : Résultat : </span>
+                    <strong id="learn-result" style="font-size:1.2rem; color:var(--primary);">...</strong>
+                </div>
+
+                <div style="margin-top: 15px; background: var(--accent-light); color: var(--accent-text); padding: 15px; border-radius: 6px; font-size: 0.9rem; border-left: 4px solid var(--accent);">
+                    <strong>Attention :</strong> Pour passer du millimètre (mm) au micromètre (µm), il y a un écart de <strong>3 colonnes</strong> (x 1 000).
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn btn-gold" onclick="navigate('practice')">Je suis prêt ! Passer au Quiz →</button>
+            </div>
+        </section>
+
+        <!-- 3. EXERCICES (QUIZ) -->
+        <section id="view-practice" class="view">
+            <div class="card">
+                <!-- TABLEAU DE RÉFÉRENCE -->
+                <div class="ref-strip">
+                    <span class="ref-unit" id="ref-km">km</span>
+                    <span class="ref-unit" id="ref-hm">hm</span>
+                    <span class="ref-unit" id="ref-dam">dam</span>
+                    <span class="ref-unit" id="ref-m">m</span>
+                    <span class="ref-unit" id="ref-dm">dm</span>
+                    <span class="ref-unit" id="ref-cm">cm</span>
+                    <span class="ref-unit" id="ref-mm">mm</span>
+                    <span class="ref-unit" style="color:#ccc">·</span>
+                    <span class="ref-unit" style="color:#ccc">·</span>
+                    <span class="ref-unit" id="ref-um">µm</span>
+                </div>
+
+                <div class="exercise-area">
+                    <p style="color: #666; font-weight: 600; text-transform: uppercase; font-size: 0.8rem;">Convertir</p>
+                    <div class="big-value">
+                        <span id="ex-val">...</span>
+                        <span style="color: var(--accent); font-size: 1.8rem;" id="ex-unit-src">...</span>
+                    </div>
+                    
+                    <div style="margin: 20px 0; color: #ddd; font-size: 1.5rem;">↓</div>
+                    
+                    <p style="color: #666; font-weight: 600; text-transform: uppercase; font-size: 0.8rem;">En l'unité</p>
+                    <div class="big-value">
+                        <span style="font-size: 2rem; color: var(--primary);" id="ex-unit-target">...</span>
+                    </div>
+                </div>
+
+                <div style="max-width: 300px; margin: 0 auto 30px auto;">
+                    <input type="number" id="user-input" placeholder="Votre réponse..." step="any" style="text-align: center; font-size: 1.2rem; font-weight: bold;">
+                    
+                    <button id="btn-validate" class="btn btn-gold mt-2" onclick="game.checkAnswer()">Valider la réponse</button>
+                    <button id="btn-next" class="btn btn-primary mt-2 hidden" onclick="game.newRound()">Question Suivante →</button>
+                </div>
+
+                <div id="feedback" class="feedback-box">
+                    <h4 style="margin: 0 0 5px 0;" id="fb-title">Titre</h4>
+                    <p style="margin: 0; font-size: 0.95rem;" id="fb-msg">Message</p>
+                </div>
+
+                <!-- NOUVEAU : Outil de brouillon intégré -->
+                <div class="card" style="margin-top: 30px; background: #f8fafc; border-left: 4px solid #94a3b8; border-right: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+                    <h4 style="color: #475569; margin-top:0;">
+                        <!-- SVG Pencil -->
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align: text-bottom; margin-right: 5px;"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 
+                        Tableau de Brouillon (Aide)
+                    </h4>
+                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 15px;">Utilisez ce tableau pour placer vos chiffres et déplacer la virgule. Cela ne valide pas la réponse.</p>
+
+                    <div class="flex-row" style="margin-bottom: 1rem; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 100px;">
+                            <label style="font-size:0.75rem; font-weight: bold;">Valeur</label>
+                            <input type="number" id="quiz-help-input" placeholder="0" oninput="visualizer.renderQuizHelp()">
+                        </div>
+                        <div style="flex: 1; min-width: 80px;">
+                            <label style="font-size:0.75rem; font-weight: bold;">Départ</label>
+                            <select id="quiz-help-src" onchange="visualizer.renderQuizHelp()">
+                                <option value="km">km</option>
+                                <option value="hm">hm</option>
+                                <option value="dam">dam</option>
+                                <option value="m" selected>m</option>
+                                <option value="dm">dm</option>
+                                <option value="cm">cm</option>
+                                <option value="mm">mm</option>
+                                <option value="um">µm</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 80px;">
+                            <label style="font-size:0.75rem; font-weight: bold;">Cible (Virgule)</label>
+                            <select id="quiz-help-target" onchange="visualizer.renderQuizHelp()">
+                                <option value="km">km</option>
+                                <option value="hm">hm</option>
+                                <option value="dam">dam</option>
+                                <option value="m">m</option>
+                                <option value="dm">dm</option>
+                                <option value="cm" selected>cm</option>
+                                <option value="mm">mm</option>
+                                <option value="um">µm</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="digit-container" style="background: white;">
+                        <div class="digit-header" style="background: #475569;">
+                            <div class="dh-cell" style="color: #e2e8f0;">km</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">hm</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">dam</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">m</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">dm</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">cm</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">mm</div>
+                            <div class="dh-cell" style="opacity:0.3; color: #e2e8f0;">.</div>
+                            <div class="dh-cell" style="opacity:0.3; color: #e2e8f0;">.</div>
+                            <div class="dh-cell" style="color: #e2e8f0;">µm</div>
+                        </div>
+                        <div class="digit-row" id="quiz-help-grid-row">
+                            <!-- JS fills this -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. OUTIL CONVERTISSEUR (Tools) -->
+        <section id="view-tools" class="view">
+            <div class="card" style="border-color: var(--primary);">
+                <h2>Le Tableau Magique</h2>
+                
+                <div style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                    <h4 style="margin: 0 0 10px 0; color: var(--primary);">Mode d'emploi :</h4>
+                    <ol style="margin: 0; padding-left: 20px; color: #4b5563;">
+                        <li>Indiquer la valeur initiale avec son unité.</li>
+                        <li>Indiquer la nouvelle unité souhaitée.</li>
+                        <li>Obtenez la nouvelle valeur avec l'unité cible.</li>
+                    </ol>
+                </div>
+
+                <div class="flex-row" style="margin-bottom: 1.5rem; background: var(--bg-color); padding: 1rem; border-radius: 8px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 120px;">
+                        <label style="font-size:0.8rem; font-weight: bold; display: block; margin-bottom: 5px;">Étape 1 : Saisir la valeur</label>
+                        <input type="number" id="tools-input" value="1" oninput="visualizer.renderTools()">
+                    </div>
+                    <div style="flex: 1; min-width: 100px;">
+                        <label style="font-size:0.8rem; font-weight: bold; display: block; margin-bottom: 5px;">Unité de départ</label>
+                        <select id="tools-unit-src" onchange="visualizer.renderTools()">
+                            <option value="km">km</option>
+                            <option value="hm">hm</option>
+                            <option value="dam">dam</option>
+                            <option value="m" selected>m</option>
+                            <option value="dm">dm</option>
+                            <option value="cm">cm</option>
+                            <option value="mm">mm</option>
+                            <option value="um">µm</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:center; padding-top:15px; width: 30px;">
+                        <!-- SVG Arrow Right -->
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="#cbd5e1"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </div>
+                    <div style="flex: 1; min-width: 100px;">
+                        <label style="font-size:0.8rem; font-weight: bold; display: block; margin-bottom: 5px;">Étape 2 : Choisir l'unité cible</label>
+                        <select id="tools-unit-target" onchange="visualizer.renderTools()">
+                            <option value="km">km</option>
+                            <option value="hm">hm</option>
+                            <option value="dam">dam</option>
+                            <option value="m">m</option>
+                            <option value="dm">dm</option>
+                            <option value="cm" selected>cm</option>
+                            <option value="mm">mm</option>
+                            <option value="um">µm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="digit-container">
+                    <div class="digit-header">
+                        <div class="dh-cell">km</div>
+                        <div class="dh-cell">hm</div>
+                        <div class="dh-cell">dam</div>
+                        <div class="dh-cell">m</div>
+                        <div class="dh-cell">dm</div>
+                        <div class="dh-cell">cm</div>
+                        <div class="dh-cell">mm</div>
+                        <div class="dh-cell" style="opacity:0.3">.</div>
+                        <div class="dh-cell" style="opacity:0.3">.</div>
+                        <div class="dh-cell">µm</div>
+                    </div>
+                    <div class="digit-row" id="tools-grid-row">
+                        <!-- JS fills this -->
+                    </div>
+                </div>
+
+                <div style="text-align:center; margin-top:10px;">
+                    <span style="color:#666;">Étape 3 : Résultat : </span>
+                    <strong id="tools-result" style="font-size:1.2rem; color:var(--primary);">...</strong>
+                </div>
+
+                <div style="margin-top: 15px; background: var(--accent-light); color: var(--accent-text); padding: 15px; border-radius: 6px; font-size: 0.9rem; border-left: 4px solid var(--accent);">
+                    <strong>Attention :</strong> Pour passer du millimètre (mm) au micromètre (µm), il y a un écart de <strong>3 colonnes</strong> (x 1 000).
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav>
+        <button onclick="navigate('learn')" id="nav-learn" class="active">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+            Cours & Théorie
+        </button>
+        <button onclick="navigate('practice')" id="nav-practice">
+            <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+            Quiz
+        </button>
+        <button onclick="navigate('tools')" id="nav-tools">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 2h2v5h5v2h-5v5h-2v-5H7v-2h5V5z"/></svg>
+            Outils
+        </button>
+    </nav>
+
+    <script>
+        /* --- CONFIGURATION --- */
+        const UNITS = {
+            'km': { factor: 1000, idx: 0 },
+            'hm': { factor: 100, idx: 1 },
+            'dam':{ factor: 10, idx: 2 },
+            'm':  { factor: 1, idx: 3 },
+            'dm': { factor: 0.1, idx: 4 },
+            'cm': { factor: 0.01, idx: 5 },
+            'mm': { factor: 0.001, idx: 6 },
+            'um': { factor: 0.000001, idx: 9 }
+        };
+        const PRACTICE_UNITS = ['km', 'm', 'cm', 'mm', 'um']; 
+
+        let state = {
+            xp: 0,
+            level: 1,
+            streak: 0,
+            stats: { total: 0, correct: 0 },
+            currentQuestion: null
+        };
+        
+        /* --- UTILS --- */
+        const formatVal = (num) => {
+            return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 10 }).format(num);
+        };
+
+        /* --- VISUALIZER LOGIC (LE COEUR PÉDAGOGIQUE) --- */
+        const visualizer = {
+            getDigits: function(val, unit) {
+                if(!val && val !== 0) return Array(10).fill('');
+                
+                let sVal = val.toFixed(10).replace(/\.?0+$/, "");
+                if (sVal.indexOf('.') === -1 && String(val).indexOf('.') === -1) sVal = String(val);
+
+                let parts = sVal.split('.');
+                let integerPart = parts[0];
+                let decimalPart = parts[1] || "";
+
+                let unitIdx = UNITS[unit].idx; 
+                let grid = Array(10).fill('');
+                
+                let currentIdx = unitIdx;
+                for (let i = integerPart.length - 1; i >= 0; i--) {
+                    if (currentIdx >= 0 && currentIdx <= 9) {
+                        grid[currentIdx] = integerPart[i];
+                    }
+                    currentIdx--;
+                }
+
+                currentIdx = unitIdx + 1;
+                for (let i = 0; i < decimalPart.length; i++) {
+                    if (currentIdx >= 0 && currentIdx <= 9) {
+                        grid[currentIdx] = decimalPart[i];
+                    }
+                    currentIdx++;
+                }
+                return grid;
+            },
+
+            renderGrid: function(containerId, digits, commaIndex) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = ''; 
+
+                digits.forEach((digit, idx) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'd-cell';
+                    cell.innerText = digit;
+                    
+                    if (idx === commaIndex) {
+                        const comma = document.createElement('div');
+                        comma.className = 'comma-marker';
+                        comma.innerText = ',';
+                        cell.appendChild(comma);
+                        cell.style.backgroundColor = "var(--accent-light)"; 
+                    }
+                    container.appendChild(cell);
+                });
+            },
+
+            renderLearn: function() {
+                const val = parseFloat(document.getElementById('learn-input').value) || 0;
+                const src = document.getElementById('learn-unit-src').value;
+                const target = document.getElementById('learn-unit-target').value;
+                
+                // Calcul de la conversion
+                const ratio = UNITS[src].factor / UNITS[target].factor;
+                const res = val * ratio;
+                const cleanRes = parseFloat(res.toPrecision(10));
+                
+                // Affichage Résultat avec séparateur de milliers
+                document.getElementById('learn-result').innerHTML = `${formatVal(cleanRes)} <strong>${target === 'um' ? 'µm' : target}</strong>`;
+
+                // Affichage Grille (Aligné sur l'unité cible pour montrer le résultat)
+                const digits = this.getDigits(cleanRes, target);
+                this.renderGrid('learn-grid-row', digits, UNITS[target].idx);
+            },
+            
+            renderTools: function() {
+                const val = parseFloat(document.getElementById('tools-input').value) || 0;
+                const src = document.getElementById('tools-unit-src').value;
+                const target = document.getElementById('tools-unit-target').value;
+                
+                // Calcul de la conversion
+                const ratio = UNITS[src].factor / UNITS[target].factor;
+                const res = val * ratio;
+                const cleanRes = parseFloat(res.toPrecision(10));
+                
+                // Affichage Résultat avec séparateur de milliers
+                document.getElementById('tools-result').innerHTML = `${formatVal(cleanRes)} <strong>${target === 'um' ? 'µm' : target}</strong>`;
+
+                // Affichage Grille (Aligné sur l'unité cible pour montrer le résultat)
+                const digits = this.getDigits(cleanRes, target);
+                this.renderGrid('tools-grid-row', digits, UNITS[target].idx);
+            },
+
+            // NOUVELLE FONCTION POUR LE BROUILLON QUIZ
+            renderQuizHelp: function() {
+                const rawVal = document.getElementById('quiz-help-input').value;
+                // Si vide, on n'affiche rien ou des cases vides
+                if(rawVal === "") {
+                    this.renderGrid('quiz-help-grid-row', Array(10).fill(''), -1);
+                    return;
+                }
+                
+                const val = parseFloat(rawVal) || 0;
+                const src = document.getElementById('quiz-help-src').value;
+                const target = document.getElementById('quiz-help-target').value;
+                
+                // Ici, on calcule aussi la conversion pour placer les chiffres correctement selon la cible
+                // C'est "magique" : ça place les chiffres comme il faut dans les colonnes
+                const ratio = UNITS[src].factor / UNITS[target].factor;
+                const res = val * ratio;
+                
+                // Attention à la précision pour l'affichage grille
+                const digits = this.getDigits(res, target);
+                this.renderGrid('quiz-help-grid-row', digits, UNITS[target].idx);
+            }
+        };
+
+        /* --- NAVIGATION --- */
+        function navigate(viewId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-${viewId}`).classList.add('active');
+
+            if (viewId === 'practice') {
+                 if(!state.currentQuestion) game.newRound();
+                 // Reset du brouillon quand on arrive sur le quiz
+                 document.getElementById('quiz-help-input').value = "";
+                 visualizer.renderQuizHelp();
+            }
+            if (viewId === 'learn') visualizer.renderLearn();
+            if (viewId === 'tools') visualizer.renderTools();
+        }
+
+        /* --- GAME ENGINE --- */
+        const game = {
+            newRound: function() {
+                document.getElementById('feedback').style.display = 'none';
+                document.getElementById('user-input').value = '';
+                document.getElementById('user-input').disabled = false;
+                document.getElementById('user-input').focus();
+                document.getElementById('btn-validate').classList.remove('hidden');
+                document.getElementById('btn-next').classList.add('hidden');
+                document.querySelectorAll('.ref-unit').forEach(el => el.classList.remove('active'));
+
+                // Reset brouillon à chaque nouvelle question pour forcer à refaire la manip
+                document.getElementById('quiz-help-input').value = "";
+                visualizer.renderQuizHelp();
+
+                const src = PRACTICE_UNITS[Math.floor(Math.random() * PRACTICE_UNITS.length)];
+                let target = PRACTICE_UNITS[Math.floor(Math.random() * PRACTICE_UNITS.length)];
+                while (src === target) target = PRACTICE_UNITS[Math.floor(Math.random() * PRACTICE_UNITS.length)];
+
+                let val;
+                
+                // --- CONTRAINTE: Max 9km équivalent ---
+                
+                if (src === 'km') {
+                    // Max 9 km
+                    // On génère entre 1 et 9 ou décimal
+                    if (Math.random() < 0.6) {
+                         val = Math.floor(Math.random() * 9) + 1;
+                    } else {
+                         val = parseFloat((Math.random() * 9).toFixed(3)); 
+                    }
+                    if (val > 9) val = 9;
+                } else if (src === 'um' || target === 'um') {
+                    // Pour les micromètres, on garde des petits nombres pédagogiques
+                    // (Note: 9km en um serait énorme, donc on est bien en dessous de la limite)
+                     if (Math.random() < 0.5) val = Math.floor(Math.random() * 5000); 
+                     else val = Math.floor(Math.random() * 10) / 1000; 
+                } else {
+                     // Pour m, cm, mm.
+                     // Limite stricte : équivalent 9km (9000m, 900000cm...)
+                     // On permet d'aller jusqu'à 2000 pour montrer le séparateur de milliers
+                     // (2000m < 9000m -> OK)
+                     
+                     if (Math.random() < 0.5) {
+                         // Entiers jusqu'à 2000
+                         val = Math.floor(Math.random() * 2000) + 1;
+                     } else {
+                         // Décimaux
+                         val = parseFloat((Math.random() * 100).toFixed(2));
+                     }
+                }
+                
+                if (val <= 0) val = 1;
+
+                state.currentQuestion = { val, src, target };
+
+                document.getElementById(`ref-${src}`).classList.add('active');
+
+                // Utilisation du formateur pour l'affichage de la question
+                document.getElementById('ex-val').innerText = formatVal(val);
+                document.getElementById('ex-unit-src').innerText = src === 'um' ? 'µm' : src;
+                document.getElementById('ex-unit-target').innerText = target === 'um' ? 'µm' : target;
+            },
+
+            checkAnswer: function() {
+                const inputEl = document.getElementById('user-input');
+                let userVal = parseFloat(inputEl.value);
+                if (isNaN(userVal)) return;
+
+                const q = state.currentQuestion;
+                const correctRaw = q.val * (UNITS[q.src].factor / UNITS[q.target].factor);
+                const correctVal = parseFloat(correctRaw.toPrecision(10)); 
+
+                const fbBox = document.getElementById('feedback');
+                const fbTitle = document.getElementById('fb-title');
+                const fbMsg = document.getElementById('fb-msg');
+                
+                fbBox.style.display = 'block';
+                inputEl.disabled = true;
+                document.getElementById('btn-validate').classList.add('hidden');
+                document.getElementById('btn-next').classList.remove('hidden');
+
+                const epsilon = Math.abs(correctVal * 0.000001) || 0.0000001;
+
+                const uSrc = q.src === 'um' ? 'µm' : q.src;
+                const uTgt = q.target === 'um' ? 'µm' : q.target;
+
+                if (Math.abs(userVal - correctVal) < epsilon) {
+                    fbBox.className = 'feedback-box correct';
+                    fbTitle.innerText = "Excellent !";
+                    // Utilisation du formateur dans la correction
+                    fbMsg.innerHTML = `Réponse exacte. <b>${formatVal(q.val)} ${uSrc} = ${formatVal(correctVal)} ${uTgt}</b>`;
+                    this.updateStats(true);
+                } else {
+                    fbBox.className = 'feedback-box incorrect';
+                    fbTitle.innerText = "Incorrect";
+                    // Utilisation du formateur dans la correction
+                    fbMsg.innerText = `La bonne réponse était ${formatVal(correctVal)}.`;
+                    this.updateStats(false);
+                }
+            },
+
+            updateStats: function(isSuccess) {
+                state.stats.total++;
+                if (isSuccess) {
+                    state.stats.correct++;
+                    state.streak++;
+                    state.xp += 10 + (state.streak * 2);
+                } else {
+                    state.streak = 0;
+                    state.xp += 2;
+                }
+                const newLevel = Math.floor(state.xp / 100) + 1;
+                state.level = newLevel;
+                app.saveData();
+                app.updateHeader();
+            }
+        };
+
+        /* --- APP CORE --- */
+        const app = {
+            init: function() {
+                const saved = localStorage.getItem('metricoach_save_v1');
+                if (saved) {
+                    try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
+                }
+                this.updateHeader();
+                
+                // Init visualizer on load
+                if(document.getElementById('view-learn').classList.contains('active')) {
+                    visualizer.renderLearn();
+                }
+            },
+            saveData: function() {
+                localStorage.setItem('metricoach_save_v1', JSON.stringify({
+                    xp: state.xp, level: state.level, stats: state.stats, streak: state.streak
+                }));
+            },
+            resetData: function() {
+                if(confirm("Effacer progression ?")) { localStorage.clear(); location.reload(); }
+            },
+            updateHeader: function() {
+                // Fonction vidée car les éléments de stats ont été retirés de l'HTML
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+
+    </script>
+</body>
+</html>
