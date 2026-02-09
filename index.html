@@ -48,15 +48,15 @@
         @media (min-width: 768px) {
             body {
                 display: grid;
-                grid-template-columns: 280px 1fr;
+                grid-template-columns: 250px 1fr;
                 grid-template-rows: auto 1fr;
                 grid-template-areas: 
-                    "sidebar main"
+                    "header header"
                     "sidebar main";
             }
             
-            header { grid-area: sidebar; align-self: start; height: auto !important; border-bottom: none !important; padding-bottom: 0 !important; }
-            nav { grid-area: sidebar; align-self: start; margin-top: 100px; border-top: none !important; padding-top: 0 !important; }
+            header { grid-area: header; }
+            nav { grid-area: sidebar; }
             main { grid-area: main; }
         }
 
@@ -75,12 +75,12 @@
 
         @media (min-width: 768px) {
             header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
+                flex-direction: row;
+                align-items: center;
+                gap: 2rem;
                 background: var(--primary); 
                 color: white;
-                height: 100%;
+                height: auto;
                 width: 100%;
             }
         }
@@ -113,8 +113,9 @@
         @media (min-width: 768px) {
             nav {
                 flex-direction: column;
-                background: transparent;
+                background: var(--panel-bg);
                 border: none;
+                border-right: 1px solid var(--border-color);
                 justify-content: flex-start;
                 gap: 10px;
                 padding: 1rem;
@@ -144,10 +145,10 @@
                 flex-direction: row;
                 padding: 12px 15px;
                 font-size: 1rem;
-                color: #d1d5db; 
+                color: var(--text-color); 
             }
             nav button svg { margin-right: 10px; }
-            nav button:hover { background: rgba(255,255,255,0.1); color: var(--accent); }
+            nav button:hover { background: rgba(0,0,0,0.05); color: var(--primary); }
         }
 
         nav button svg { width: 24px; height: 24px; fill: currentColor; }
@@ -363,12 +364,15 @@
 <body>
 
     <header>
-        <div class="brand">
-            <!-- Remplacement de l'icône 📏 par un SVG vectoriel propre -->
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" style="margin-right: 8px;">
-                <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h2v4h2V8h2v4h2V8h2v4h2V8h2v4h2V8h2v8z"/>
-            </svg>
-            <span>MétriCoach</span>
+        <div style="display: flex; flex-direction: column;">
+            <div class="brand">
+                <!-- Remplacement de l'icône 📏 par un SVG vectoriel propre -->
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" style="margin-right: 8px;">
+                    <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h2v4h2V8h2v4h2V8h2v4h2V8h2v4h2V8h2v8z"/>
+                </svg>
+                <span>MétriCoach</span>
+            </div>
+            <span style="font-size: 0.75rem; margin-left: 32px; opacity: 0.8;">Transformation d'unité</span>
         </div>
         <!-- Bloc Stats Supprimé -->
     </header>
@@ -522,18 +526,8 @@
         <section id="view-practice" class="view">
             <div class="card">
                 <!-- TABLEAU DE RÉFÉRENCE -->
-                <div class="ref-strip">
-                    <span class="ref-unit" id="ref-km">km</span>
-                    <span class="ref-unit" id="ref-hm">hm</span>
-                    <span class="ref-unit" id="ref-dam">dam</span>
-                    <span class="ref-unit" id="ref-m">m</span>
-                    <span class="ref-unit" id="ref-dm">dm</span>
-                    <span class="ref-unit" id="ref-cm">cm</span>
-                    <span class="ref-unit" id="ref-mm">mm</span>
-                    <span class="ref-unit" style="color:#ccc">·</span>
-                    <span class="ref-unit" style="color:#ccc">·</span>
-                    <span class="ref-unit" id="ref-um">µm</span>
-                </div>
+                <h2>Entraînement</h2>
+                <p style="color: #666; margin-bottom: 20px;">Convertissez la valeur ci-dessous dans l'unité demandée.</p>
 
                 <div class="exercise-area">
                     <p style="color: #666; font-weight: 600; text-transform: uppercase; font-size: 0.8rem;">Convertir</p>
@@ -935,8 +929,6 @@
                 if (val <= 0) val = 1;
 
                 state.currentQuestion = { val, src, target };
-
-                document.getElementById(`ref-${src}`).classList.add('active');
 
                 // Utilisation du formateur pour l'affichage de la question
                 document.getElementById('ex-val').innerText = formatVal(val);
